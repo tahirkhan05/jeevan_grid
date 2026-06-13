@@ -26,8 +26,8 @@ env/
 # Piper binary (download separately per SETUP.md)
 jeevan-offline-services/piper/
 
-# Embedded git repos
-jeevan-offline-services/gguf-repo/
+# Other projects in this workspace (separate repos)
+jeevan-grid/
 
 # Audio output
 *.wav
