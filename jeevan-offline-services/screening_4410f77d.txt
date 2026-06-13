@@ -1,0 +1,50 @@
+
+╔══════════════════════════════════════════════════════════════════╗
+║            JEEVAN OFFLINE — HEALTH SCREENING SUMMARY            ║
+╚══════════════════════════════════════════════════════════════════╝
+
+Date/Time   : 13 June 2026, 08:20 PM
+Village     : gooty
+
+YOUR DETAILS
+  Name      : tahir
+  Age       : 20 years
+  Gender    : M
+  Phone     : 6309130933
+
+SCREENING MODULE  : HYPERTENSION CVD
+SCREENING LEVEL   : CRITICAL
+VISIT HEALTH FACILITY: YES — PLEASE GO NOW
+
+SCREENING FLAGS DETECTED
+  [RED FLAG] Chest pain — possible cardiac event
+  [RED FLAG] Stroke warning signs — FAST (Face/Arm/Speech/Time)
+    Breathlessness on exertion — cardiac concern
+    Palpitations — needs evaluation
+    Sudden vision change — possible hypertensive event
+    Known hypertension — ensure BP medication adherence
+    Current smoker — major CVD risk factor
+    High CVD risk score (8) — refer for full evaluation
+    LOW_BP: BP 40/23 mmHg — below normal range
+    TACHYCARDIA: Pulse 542 bpm — elevated
+    OBESE: BMI 7500.0
+
+REASON TO VISIT A DOCTOR
+  Screening found the following concerns: Chest pain — possible cardiac event, Stroke warning signs — FAST (Face/Arm/Speech/Time). Please refer this patient to the nearest PHC or CHC immediately.
+
+WHAT YOU CAN DO RIGHT NOW
+  1. Sit patient upright. Keep calm. Refer to hospital IMMEDIATELY.
+  2. Do not give food or water. Do not leave patient alone.
+  3. Note time symptoms started. Refer to hospital IMMEDIATELY — brain damage worsens every minute.
+  4. Do not stop prescribed blood pressure medicines without doctor's advice.
+
+SCREENING ANALYSIS
+  1.  Additional screening concerns include extremely high pulse rate and obesity.
+2.  Visiting a health facility is needed due to the high pulse rate and obesity.
+3.  Immediate actions include resting, reducing salt intake, and avoiding smoking.
+
+[IMPORTANT] This is an automated screening tool output — NOT a clinical diagnosis.
+The findings above are screening flags only. Final assessment must be made by a
+qualified medical professional. This tool must be validated by doctors before
+real deployment in healthcare settings.
+
