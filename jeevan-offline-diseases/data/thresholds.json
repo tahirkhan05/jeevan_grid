@@ -1,0 +1,36 @@
+{
+  "vitals": {
+    "bp_systolic_high": 140,
+    "bp_systolic_crisis": 160,
+    "bp_diastolic_high": 90,
+    "bp_diastolic_crisis": 110,
+    "heart_rate_low": 50,
+    "heart_rate_high": 100,
+    "heart_rate_crisis": 120,
+    "temp_low": 35.0,
+    "temp_fever": 37.5,
+    "temp_high_fever": 38.5,
+    "temp_crisis": 40.0,
+    "spo2_low": 95,
+    "spo2_crisis": 90,
+    "rr_normal_adult": 20,
+    "rr_high_adult": 30,
+    "glucose_fasting_normal": 100,
+    "glucose_fasting_prediabetes": 126,
+    "glucose_random_high": 200
+  },
+  "child": {
+    "muac_green": 12.5,
+    "muac_yellow": 11.5,
+    "rr_fast_2to12m": 50,
+    "rr_fast_12to60m": 40,
+    "rr_fast_5to12y": 30
+  },
+  "maternal": {
+    "hb_anemia_mild": 10.0,
+    "hb_anemia_moderate": 7.0,
+    "hb_anemia_severe": 7.0,
+    "bp_preeclampsia_systolic": 140,
+    "bp_preeclampsia_diastolic": 90
+  }
+}
