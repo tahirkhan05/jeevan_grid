@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+src/.env
+.env.local
+*.env.local
+.DS_Store
+prisma/migrations
+audit-server.pid
+audit-server.out.log
+audit-server.err.log
+server-smoke.out.log
+server-smoke.err.log
