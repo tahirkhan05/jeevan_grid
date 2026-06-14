@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  HEALTH_WORKER
+  DOCTOR
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RiskColor {
+  GREEN
+  YELLOW
+  RED
+}
+
+enum RiskSource {
+  GEMINI
+  FALLBACK
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+  OVERDUE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ReferralStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  MORE_INFO_REQUESTED
+}
+
+enum ReferralSuggestion {
+  NOT_NEEDED
+  MAY_BE_CONSIDERED
+  URGENT_REVIEW_SUGGESTED
+}
+
+enum EligibilityStatus {
+  INSURED
+  SCHEME_ELIGIBLE
+  UNINSURED
+  UNKNOWN
+}
+
+enum VerificationStatus {
+  VERIFIED
+  PENDING
+  NOT_VERIFIED
+}
+
+enum ConditionCategory {
+  PREGNANCY
+  MATERNAL_EMERGENCY
+  ANEMIA
+  MENSTRUAL_PCOS
+  HYPERTENSION_CVD
+  DIABETES
+  TOBACCO_COPD
+  CHILD_PNEUMONIA
+  NEWBORN_DANGER_SIGNS
+  MALNUTRITION
+  DENGUE_MALARIA_FEVER
+  COMMON
+}
+
+model Facility {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  type      String
+  district  String
+  state     String
+  users     User[]
+  patients  Patient[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model User {
+  id                 String     @id @default(auto()) @map("_id") @db.ObjectId
+  name               String
+  email              String     @unique
+  phone              String?
+  role               UserRole
+  facilityId         String     @db.ObjectId
+  facility           Facility   @relation(fields: [facilityId], references: [id])
+  patientsCreated    Patient[]  @relation("PatientCreatedBy")
+  visitsAsWorker     Visit[]    @relation("VisitHealthWorker")
+  assignedTasks      Task[]     @relation("TaskAssignedTo")
+  requestedReferrals Referral[] @relation("ReferralRequestedBy")
+  reviewedReferrals  Referral[] @relation("ReferralReviewedBy")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+model Patient {
+  id                String             @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  age               Int
+  gender            Gender
+  village           String
+  phone             String?
+  conditionCategory ConditionCategory
+  facilityId        String             @db.ObjectId
+  facility          Facility           @relation(fields: [facilityId], references: [id])
+  createdById       String             @db.ObjectId
+  createdBy         User               @relation("PatientCreatedBy", fields: [createdById], references: [id])
+  visits            Visit[]
+  riskAssessments   RiskAssessment[]
+  aiSummaries       AISummary[]
+  tasks             Task[]
+  referrals         Referral[]
+  insuranceSchemes  InsuranceScheme[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model Visit {
+  id             String           @id @default(auto()) @map("_id") @db.ObjectId
+  patientId      String           @db.ObjectId
+  patient        Patient          @relation(fields: [patientId], references: [id])
+  healthWorkerId String           @db.ObjectId
+  healthWorker   User             @relation("VisitHealthWorker", fields: [healthWorkerId], references: [id])
+  visitDate      DateTime
+  symptoms       String[]
+  notes          String?
+  vitals         Vital[]
+  riskAssessments RiskAssessment[]
+  aiSummaries    AISummary[]
+  referrals      Referral[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model Vital {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  visitId         String   @db.ObjectId
+  visit           Visit    @relation(fields: [visitId], references: [id])
+  temperature     Float?
+  systolicBp      Int?
+  diastolicBp     Int?
+  pulse           Int?
+  spo2            Int?
+  respiratoryRate Int?
+  weight          Float?
+  muac            Float?
+  glucose         Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model RiskAssessment {
+  id                      String             @id @default(auto()) @map("_id") @db.ObjectId
+  patientId               String             @db.ObjectId
+  patient                 Patient            @relation(fields: [patientId], references: [id])
+  visitId                 String             @db.ObjectId
+  visit                   Visit              @relation(fields: [visitId], references: [id])
+  riskScore               Int
+  riskLevel               RiskLevel
+  riskColor               RiskColor
+  riskReasons             String[]
+  referralSuggestion      ReferralSuggestion
+  followUpSuggestion      String?
+  insuranceSchemeReminder String?
+  source                  RiskSource
+  aiSummaries             AISummary[]
+  referrals               Referral[]
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+}
+
+model AISummary {
+  id                        String         @id @default(auto()) @map("_id") @db.ObjectId
+  patientId                 String         @db.ObjectId
+  patient                   Patient        @relation(fields: [patientId], references: [id])
+  visitId                   String         @db.ObjectId
+  visit                     Visit          @relation(fields: [visitId], references: [id])
+  riskAssessmentId          String         @db.ObjectId
+  riskAssessment            RiskAssessment @relation(fields: [riskAssessmentId], references: [id])
+  summaryText               String
+  riskReasons               String[]
+  possibleOutcomeSuggestion String?
+  safetyDisclaimer          String?
+  source                    RiskSource
+  generatedAt               DateTime
+  reviewedByDoctor          Boolean        @default(false)
+  doctorFeedback            String?
+  referrals                 Referral[]
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+}
+
+model Task {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  patientId    String       @db.ObjectId
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  assignedToId String       @db.ObjectId
+  assignedTo   User         @relation("TaskAssignedTo", fields: [assignedToId], references: [id])
+  title        String
+  description  String?
+  dueDate      DateTime?
+  priority     TaskPriority
+  status       TaskStatus   @default(PENDING)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Referral {
+  id               String         @id @default(auto()) @map("_id") @db.ObjectId
+  patientId        String         @db.ObjectId
+  patient          Patient        @relation(fields: [patientId], references: [id])
+  visitId          String         @db.ObjectId
+  visit            Visit          @relation(fields: [visitId], references: [id])
+  riskAssessmentId String         @db.ObjectId
+  riskAssessment   RiskAssessment @relation(fields: [riskAssessmentId], references: [id])
+  aiSummaryId      String         @db.ObjectId
+  aiSummary        AISummary      @relation(fields: [aiSummaryId], references: [id])
+  requestedById    String         @db.ObjectId
+  requestedBy      User           @relation("ReferralRequestedBy", fields: [requestedById], references: [id])
+  reviewedById     String?        @db.ObjectId
+  reviewedBy       User?          @relation("ReferralReviewedBy", fields: [reviewedById], references: [id])
+  status           ReferralStatus @default(PENDING)
+  reason           String
+  healthWorkerNotes String?
+  doctorNotes      String?
+  followUpDate     DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model InsuranceScheme {
+  id                 String             @id @default(auto()) @map("_id") @db.ObjectId
+  patientId          String             @db.ObjectId
+  patient            Patient            @relation(fields: [patientId], references: [id])
+  schemeName         String?
+  insuranceProvider  String?
+  policyOrCardNumber String?
+  eligibilityStatus  EligibilityStatus
+  validityDate       DateTime?
+  verificationStatus VerificationStatus
+  notes              String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+}

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Virtualenv
+venv/
+.venv/
+
+# Secrets
+.env
+
+# Large model files (download per SETUP.md)
+models/
+*.gguf
+
+# Piper binary (download per SETUP.md)
+piper/
+
+# Voice model binaries (json configs are kept, onnx binaries are large)
+audio/voices/*.onnx
+
+# Databases
+data/
+*.db
+*.sqlite
+
+# Audio output
+*.wav
+*.mp3
+
+# Hugging Face cache
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Embedded repos
+gguf-repo/

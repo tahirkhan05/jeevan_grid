@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  AGENT
+  DOCTOR
+  GOVERNMENT_OFFICER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum ConditionCategory {
+  FEVER
+  DIABETES
+  HYPERTENSION
+  MATERNAL_RISK
+  MALNUTRITION
+  RESPIRATORY
+}
+
+enum RiskLevel {
+  GREEN
+  YELLOW
+  ORANGE
+  RED
+}
+
+enum ShortageRisk {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum PressureRisk {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ReadinessStatus {
+  STABLE
+  WATCH
+  HIGH_RISK
+  CRITICAL
+}
+
+enum GovernmentAlertType {
+  DISEASE_RISE
+  MEDICINE_SHORTAGE
+  AMBULANCE_PRESSURE
+  DOCTOR_SHORTAGE
+  MOBILE_CLINIC_NEEDED
+  READINESS_CRITICAL
+}
+
+enum GovernmentAlertSeverity {
+  YELLOW
+  ORANGE
+  RED
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  role      Role
+  isDemo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Patient {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  phone         String
+  aadhaarLast4  String
+  age           Int
+  gender        Gender
+  villageId     String   @db.ObjectId
+  addressText   String
+  consentGiven  Boolean  @default(true)
+  isDemo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Village {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  district   String
+  state      String
+  latitude   Float
+  longitude  Float
+  population Int
+  phcId      String   @db.ObjectId
+  isDemo     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model PHC {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  district  String
+  state     String
+  latitude  Float
+  longitude Float
+  isDemo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CallCase {
+  id                   String             @id @default(auto()) @map("_id") @db.ObjectId
+  patientId            String             @db.ObjectId
+  agentId              String?            @db.ObjectId
+  villageId            String             @db.ObjectId
+  phcId                String             @db.ObjectId
+  symptoms             String[]
+  conditionCategory    ConditionCategory
+  riskLevel            RiskLevel
+  emergency            Boolean            @default(false)
+  referredToDoctor     Boolean            @default(false)
+  doctorNotes          String?
+  medicineNeedCategory String?
+  followUpNeeded       Boolean            @default(false)
+  isDemo               Boolean            @default(true)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+}
+
+model PHCResource {
+  id                 String       @id @default(auto()) @map("_id") @db.ObjectId
+  phcId              String       @db.ObjectId
+  medicineName       String
+  currentStock       Int
+  predictedDemand72h Int
+  shortageRisk       ShortageRisk
+  isDemo             Boolean      @default(true)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model DoctorAvailability {
+  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  phcId               String       @db.ObjectId
+  doctorType          String
+  availableCount      Int
+  nearestSpecialistKm Float
+  shortageRisk        ShortageRisk
+  isDemo              Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+model AmbulanceAvailability {
+  id                  String       @id @default(auto()) @map("_id") @db.ObjectId
+  phcId               String       @db.ObjectId
+  availableAmbulances Int
+  emergencyCalls7d    Int
+  pressureRisk        PressureRisk
+  isDemo              Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+model GovernmentAnalyticsSnapshot {
+  id                     String          @id @default(auto()) @map("_id") @db.ObjectId
+  villageId              String          @db.ObjectId
+  phcId                  String          @db.ObjectId
+  date                   DateTime
+  feverCalls             Int
+  diabetesCalls          Int
+  hypertensionCalls      Int
+  maternalRiskCalls      Int
+  malnutritionCalls      Int
+  respiratoryCalls       Int
+  emergencyCalls         Int
+  diseasePressureScore   Float
+  medicineShortageScore  Float
+  ambulancePressureScore Float
+  doctorShortageScore    Float
+  readinessScore         Float
+  status                 ReadinessStatus
+  isDemo                 Boolean         @default(true)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+}
+
+model GovernmentAlert {
+  id                String                  @id @default(auto()) @map("_id") @db.ObjectId
+  alertType         GovernmentAlertType
+  severity          GovernmentAlertSeverity
+  areaName          String
+  villageId         String?                 @db.ObjectId
+  phcId             String?                 @db.ObjectId
+  summary           String
+  reason            String
+  predictedImpact   String
+  suggestedAction   String
+  timeline          String
+  responsibleUnit   String
+  isGeminiGenerated Boolean                 @default(false)
+  isDemo            Boolean                 @default(true)
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+}
